@@ -14,6 +14,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// Release builds set this with -ldflags "-X main.version=...".
+var version = "dev"
+
 type object = map[string]any
 
 type failure struct {
@@ -47,6 +50,7 @@ Options
 
 func command(client *http.Client, mode *display) *cobra.Command {
 	root := &cobra.Command{
+		Version: version,
 		Use: "osirion", Short: "Osirion  ·  Fortnite API", Args: cobra.NoArgs,
 		SilenceUsage: true, SilenceErrors: true,
 		Example: `  osirion list
