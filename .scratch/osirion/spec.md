@@ -4,7 +4,7 @@
 Un agente che interroga Fortnite deve conoscere parametri e formati diversi e può saturare il contesto scaricando interi cataloghi.
 
 ## Soluzione
-Una CLI Node.js 22+ senza prompt usa uno snapshot del contratto ufficiale. Ogni esecuzione produce un documento JSON su stdout o un errore JSON su stderr con exit code stabile.
+Una CLI Go con Cobra incorpora uno snapshot del contratto ufficiale. L'aiuto è leggibile nel terminale e disponibile in JSON con --json. I comandi producono un documento JSON su stdout o un errore JSON su stderr con exit code stabile.
 
 ## Storie utente
 - Come agente voglio elencare le operazioni e scoprirne input e campi di risposta senza rete.

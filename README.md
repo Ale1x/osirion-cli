@@ -1,6 +1,19 @@
 # Osirion CLI
 
-Client non ufficiale per le 33 GET di [Osirion Fortnite API](https://fnapi.osirion.gg/). Richiede Node.js ≥22. Nessuna dipendenza runtime. Dalla cartella del progetto usa direttamente `./cli.js` oppure installa il comando con `npm install -g .`.
+Client Go per le 33 GET di [Osirion Fortnite API](https://fnapi.osirion.gg/). Il binario include il catalogo e funziona senza runtime esterni. Per compilarlo serve Go 1.23 o successivo.
+
+## Installazione su macOS
+
+Dalla cartella del progetto, con `~/.local/bin` nel PATH, esegui
+
+```sh
+GOBIN="$HOME/.local/bin" go install .
+osirion
+```
+
+`osirion` e `osirion --help` mostrano l'aiuto in italiano. Usa `osirion get --help` per le opzioni e `osirion --json` per l'aiuto strutturato.
+
+## Esempi
 
 ```sh
 osirion list
@@ -21,7 +34,7 @@ Una richiesta per comando, timeout di 30 secondi. Per le classifiche passa page 
 
 | Exit | Significato |
 | --- | --- |
-| 0 | JSON su stdout |
+| 0 | Dati JSON o testo di aiuto su stdout |
 | 2 | Correggere argomenti, parametri o selezione |
 | 3 | Errore HTTP, API o risposta non valida |
 | 4 | Rate limit, rispettare error.retryAfter se presente |
@@ -31,4 +44,4 @@ Gli errori scrivono solo su stderr, ad esempio `{"error":{"code":2,"message":"Mi
 
 ## Sviluppo
 
-`npm test` esegue test offline del processo. `npm run refresh` rigenera il catalogo dall’OpenAPI pubblico. Controlla le differenze prima di aggiornare lo snapshot. Vedi [ricerca](docs/research.md) e [spec](.scratch/osirion/spec.md).
+Cobra gestisce i comandi e gojsonschema valida i parametri. `go test ./...` esegue i test con il trasporto HTTP simulato e prova il binario da una directory temporanea. `go generate ./...` usa GJSON per aggiornare il catalogo dall’OpenAPI pubblico. Ricompila dopo ogni aggiornamento. Vedi [ricerca](docs/research.md) e [spec](.scratch/osirion/spec.md).
