@@ -1,28 +1,35 @@
-# Designing an Osirion CLI for AI agents
+# Osirion CLI and the Fortnite API
 
-## Tool design
+Osirion CLI exposes all 33 GET operations in the Osirion Fortnite API v0.5.30 specification. Each command uses the API path after `/v1/` and keeps the original query parameter names. For example, `osirion get ranked/modes` calls `GET /v1/ranked/modes`. [Osirion API reference](https://fnapi.osirion.gg/)
 
-An agent looking for a single ranked mode can spend most of its context reading season history. Targeted searches, field selection, pagination and small previews help keep responses useful. Keep readable labels alongside IDs that the next request needs. Anthropic reports a Slack tool example in which a concise response reduced token use from 206 to 72. [Anthropic, Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents)
+## From discovery to a request
 
-Consistent resource names reduce selection errors. Parameter descriptions should explain formats, conditional requirements and relationships between resources. Evaluate realistic multi-step tasks by measuring accuracy, token use, elapsed time, number of calls and tool errors. Include recovery from bad parameters and truncated results. [Anthropic tool design guidance](https://www.anthropic.com/engineering/writing-tools-for-agents)
+The CLI embeds a catalog generated from the OpenAPI specification. The first three commands below run offline. The last one fetches ranked modes and returns a single mode name.
 
-## Lessons from Google Workspace CLI
+```sh
+osirion list
+osirion schema ranked/modes
+osirion get ranked/modes -p lang=en --dry-run
+osirion get ranked/modes -p lang=en --select modes --limit 1 --fields modeName --json
+```
 
-- Google Workspace CLI builds commands from discovery documents and offers higher-level helpers such as `+triage` and `+agenda`. The two naming conventions let agents distinguish workflows from generated API methods. [CLI overview](https://github.com/googleworkspace/cli/blob/main/README.md) · [Contributor guidance](https://github.com/googleworkspace/cli/blob/main/AGENTS.md)
-- On-demand schemas let agents load details for one method. A dry run lets callers inspect requests before execution. Structured stdout, separate diagnostic output and distinct exit codes simplify automation. [Google Workspace CLI](https://github.com/googleworkspace/cli)
-- Streaming pages as NDJSON, limiting page counts and adding delays help bound resource use. The shared skill covers output formats, authentication and shell escaping. [Shared agent skill](https://github.com/googleworkspace/cli/blob/main/skills/gws-shared/SKILL.md) · [Google Workspace CLI guide](https://developers.google.com/workspace/guides/workspace-cli)
+In a terminal, the CLI shows tables and previews up to ten rows per list. Pipes, redirects and `--json` return structured data. Selecting fields reduces how much text an agent needs to process. The CLI applies selection after downloading the full response.
 
-## Osirion API findings
+## Query conventions
 
-The analyzed OpenAPI 3.0.3 document for API version 0.5.30 describes 33 GET endpoints, 17 tags and 146 schemas. All inputs are query parameters. The public beta describes a future `api_key` header and identifies latency as a bottleneck. Account operations have a quota of 50 requests per minute, tournament leaderboards 60 and other operations 100. [Osirion OpenAPI](https://fnapi.osirion.gg/openapi.json)
+| Operation | How the CLI handles input |
+| --- | --- |
+| `accounts/lookup-by-display-name` | Read the returned `accounts` array to obtain IDs for account stats and ranks. The API marks the top-level `accountId` and `accountDetails` fields as deprecated. |
+| `accounts/lookup-by-account-id-bulk` | Join up to 100 account IDs with commas. |
+| `links/lookup-bulk` | Join up to 25 link codes with commas. |
+| `cosmetics/search` | Repeat the query key for each filter value, such as `-p name=Peely -p name=Fishstick`. |
+| `discovery/surface` | Require `playerPageId` when `surfaceType=PLAYER_PAGE`. |
+| `news` | Accept `linkCode` only with `mode=creative`. |
 
-Successful responses include `success: true`. Error responses carry `success: false`, `errorCode` and `errorMessage`. The error codes cover validation failures, missing resources, rate limits and internal failures. [Osirion response schemas](https://fnapi.osirion.gg/openapi.json)
+## Pagination, quotas and errors
 
-- Cosmetics, weapons, quests, maps, shop items and tournaments can return large nested collections. Cosmetics include variants, tags, asset URLs and shop history dating from 2025. [Catalog schemas](https://fnapi.osirion.gg/openapi.json)
-- Account stats and ranks accept a 32-character lowercase hexadecimal account ID or `epic`. Resolve a display name through `accounts/lookup-by-display-name` and read the `accounts` array. The top-level `accountId` and `accountDetails` properties are deprecated. [Account schemas](https://fnapi.osirion.gg/openapi.json)
-- Bulk account and island requests serialize up to 100 account IDs or 25 link codes as comma-separated values. Cosmetic search repeats query keys for multiple values. [Osirion query parameters](https://fnapi.osirion.gg/openapi.json) · [OpenAPI parameter serialization](https://spec.openapis.org/oas/v3.0.3#parameter-object)
-- Discovery pages use `pageToken`. Leaderboards use `page` from 0 to 100, starting at 0. A player discovery page requires `playerPageId`. News accepts `linkCode` with `mode=creative`. The language parameter defaults to English. [Osirion OpenAPI](https://fnapi.osirion.gg/openapi.json)
+Each live invocation requests one page. For tournament leaderboards, pass an integer `page` from 0 to 100. For discovery, pass the next page token to `discovery/surface-page` as `pageToken`.
 
-## Application to Osirion CLI
+The public beta specifies 50 requests per minute for account operations, 60 for tournament leaderboards and 100 for other operations. The CLI uses a 30-second timeout and leaves retry timing to the caller. [Osirion OpenAPI specification](https://fnapi.osirion.gg/openapi.json)
 
-Embed the catalog for offline discovery and preview. Let an agent find `ranked/modes`, inspect its parameters and extract a single mode name. Local selection reduces the text passed to the agent after the full HTTP transfer. Make a single request per invocation and expose Retry-After so the caller can manage its quota. In a terminal, show short tables and examples. For automation, provide stable JSON through pipes and an explicit format flag.
+In JSON mode, errors go to stderr. The CLI preserves the API error code in `error.apiCode` and its message in `error.message` when available. HTTP 429 maps to exit code 4 and exposes the server's `Retry-After` header as `error.retryAfter`. [CLI exit codes](../README.md#requests-and-errors)
