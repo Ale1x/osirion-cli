@@ -1,0 +1,1454 @@
+{
+  "ranked/account-ranks": {
+    "description": "Fetch fortnite ranked data for the specified account",
+    "parameters": {
+      "accountId": {
+        "required": true,
+        "description": "The account whose ranks to fetch",
+        "schema": {
+          "type": "string",
+          "pattern": "^([a-f0-9]{32}|epic)$",
+          "description": "Represents a unique account id"
+        }
+      },
+      "lang": {
+        "required": false,
+        "description": "The language of the ranked account data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "modes"
+    ]
+  },
+  "ranked/modes": {
+    "description": "Fetch fortnite ranked modes data (divistions, seasons)",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the ranked modes data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "modes"
+    ]
+  },
+  "accounts/lookup-by-account-id-bulk": {
+    "description": "Lookup up to 100 Fortnite accounts by Epic account id in bulk",
+    "parameters": {
+      "accountIds": {
+        "required": true,
+        "description": "The account ids to lookup (maximum 100)",
+        "explode": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "description": "A bulk account lookup query by account ids (maximum 100)",
+          "items": {
+            "type": "string",
+            "pattern": "^([a-f0-9]{32}|epic)$",
+            "description": "Represents a unique account id"
+          }
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "accounts"
+    ]
+  },
+  "accounts/lookup-by-display-name": {
+    "description": "Lookup a Fortnite account by Epic display name",
+    "parameters": {
+      "displayName": {
+        "required": true,
+        "description": "The display name to lookup",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Represents an Epic account display name"
+        }
+      },
+      "platform": {
+        "required": false,
+        "description": "The platform to lookup",
+        "schema": {
+          "type": "string",
+          "default": "epic",
+          "enum": [
+            "epic",
+            "xbl",
+            "nintendo",
+            "psn",
+            "steam"
+          ]
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "accountId",
+      "accountDetails",
+      "accounts"
+    ]
+  },
+  "affiliates/by-slug": {
+    "description": "Lookup a creator affiliate by slug",
+    "parameters": {
+      "slug": {
+        "required": true,
+        "description": "The affiliate slug to lookup",
+        "schema": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16,
+          "pattern": "^[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*$",
+          "description": "An affiliate creator code of 3 to 16 characters containing letters, digits, underscores, hyphens, and periods, with no leading, trailing, or consecutive special characters"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "affiliate"
+    ]
+  },
+  "aes": {
+    "description": "Get current AES data",
+    "parameters": {},
+    "responseFields": [
+      "success",
+      "version",
+      "mainKey",
+      "dynamicPaks"
+    ]
+  },
+  "news": {
+    "description": "Get current fortnite news",
+    "parameters": {
+      "mode": {
+        "required": false,
+        "description": "The game mode to fetch news for",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "br",
+            "creative",
+            "og",
+            "reload",
+            "festival",
+            "lego_odyssey",
+            "lego_bricklife",
+            "all",
+            "blitz"
+          ],
+          "default": "br"
+        }
+      },
+      "linkCode": {
+        "required": false,
+        "description": "The optional map code when retrieving news for a specific link code (when mode=creative)",
+        "schema": {
+          "type": "string",
+          "description": "Represents a link code (mnemonic)",
+          "pattern": "^[0-9a-zA-Z_-]{1,}$"
+        }
+      },
+      "lang": {
+        "required": false,
+        "description": "The language of the news",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "lang",
+      "mode",
+      "news"
+    ]
+  },
+  "cosmetics": {
+    "description": "Get all fortnite cosmetics",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the cosmetics data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "cosmetics"
+    ]
+  },
+  "cosmetics/upcoming": {
+    "description": "Get upcoming fortnite cosmetics",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the cosmetics data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "cosmetics"
+    ]
+  },
+  "cosmetics/search": {
+    "description": "Search fortnite cosmetics by metadata fields",
+    "parameters": {
+      "id": {
+        "required": false,
+        "description": "Filter by cosmetic id",
+        "explode": true,
+        "schema": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "A nonempty identifier containing only letters, digits, underscores, and hyphens"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "description": "A nonempty identifier containing only letters, digits, underscores, and hyphens"
+              }
+            }
+          ]
+        }
+      },
+      "name": {
+        "required": false,
+        "description": "Filter by cosmetic name",
+        "explode": true,
+        "schema": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        }
+      },
+      "set": {
+        "required": false,
+        "description": "Filter by cosmetic set id",
+        "explode": true,
+        "schema": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        }
+      },
+      "introductionSeason": {
+        "required": false,
+        "description": "Filter by cosmetic introduction season id",
+        "explode": true,
+        "schema": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        }
+      },
+      "rarity": {
+        "required": false,
+        "description": "Filter by cosmetic rarity id",
+        "explode": true,
+        "schema": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        }
+      },
+      "series": {
+        "required": false,
+        "description": "Filter by cosmetic series id",
+        "explode": true,
+        "schema": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        }
+      },
+      "hasVariants": {
+        "required": false,
+        "description": "Filter by whether cosmetics have variants",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      "matchType": {
+        "required": false,
+        "description": "The matching strategy used for string filters",
+        "schema": {
+          "type": "string",
+          "description": "The matching strategy used for string filters",
+          "enum": [
+            "exact",
+            "partial"
+          ],
+          "default": "partial"
+        }
+      },
+      "lang": {
+        "required": false,
+        "description": "The language of the cosmetics data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "cosmetics"
+    ]
+  },
+  "cosmetics/sets": {
+    "description": "Get fortnite cosmetic sets",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the cosmetic sets data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "sets"
+    ]
+  },
+  "cosmetics/banners": {
+    "description": "Get fortnite banners",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the banners data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "banners"
+    ]
+  },
+  "weapons": {
+    "description": "Get fortnite weapons data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the weapons data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "weapons"
+    ]
+  },
+  "augments": {
+    "description": "Get fortnite augments data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the augments data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "augments"
+    ]
+  },
+  "maps": {
+    "description": "Get fortnite maps data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the maps data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "maps"
+    ]
+  },
+  "quests": {
+    "description": "Get fortnite quests data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the quests data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "questBundles"
+    ]
+  },
+  "maps/mode": {
+    "description": "Get fortnite map data for a specific mode id",
+    "parameters": {
+      "id": {
+        "required": true,
+        "description": "The map mode id to retrieve (for example br)",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "A nonempty identifier containing only letters, digits, underscores, and hyphens"
+        }
+      },
+      "lang": {
+        "required": false,
+        "description": "The language of the map data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "map"
+    ]
+  },
+  "links/lookup": {
+    "description": "Lookup a fortnite link code (mnemonic)",
+    "parameters": {
+      "linkCode": {
+        "required": true,
+        "description": "The link code to lookup",
+        "schema": {
+          "type": "string",
+          "description": "Represents a link code (mnemonic)",
+          "pattern": "^[0-9a-zA-Z_-]{1,}$"
+        }
+      },
+      "includeCCU": {
+        "required": false,
+        "description": "Whether to include the global concurrent user count for this link code",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "lang": {
+        "required": false,
+        "description": "The language of the link code data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "link"
+    ]
+  },
+  "links/lookup-bulk": {
+    "description": "Lookup multiple fortnite link codes (mnemonics) in bulk",
+    "parameters": {
+      "linkCodes": {
+        "required": true,
+        "description": "The link codes to lookup",
+        "explode": false,
+        "schema": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 25,
+          "items": {
+            "type": "string",
+            "description": "Represents a link code (mnemonic)",
+            "pattern": "^[0-9a-zA-Z_-]{1,}$"
+          }
+        }
+      },
+      "includeCCU": {
+        "required": false,
+        "description": "Whether to include the global concurrent user count for these link codes",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "lang": {
+        "required": false,
+        "description": "The language of the link codes data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "links"
+    ]
+  },
+  "discovery/surface": {
+    "description": "Get discovery data",
+    "parameters": {
+      "surfaceType": {
+        "required": false,
+        "description": "The type of the discovery surface to retrieve data for",
+        "schema": {
+          "type": "string",
+          "default": "FRONTEND",
+          "enum": [
+            "FRONTEND",
+            "EPIC_PAGE",
+            "PLAYER_PAGE"
+          ]
+        }
+      },
+      "playerPageId": {
+        "required": false,
+        "description": "Required when surfaceType=PLAYER_PAGE, the account id of the player whose player page discovery surface data to retrieve",
+        "schema": {
+          "type": "string",
+          "pattern": "^([a-f0-9]{32}|epic)$",
+          "description": "Represents a unique account id"
+        }
+      },
+      "includeLinkData": {
+        "required": false,
+        "description": "Whether to include link code data in the discovery response, instead of just the link code itself",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "lang": {
+        "required": false,
+        "description": "The language of the discovery & link code data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "discovery"
+    ]
+  },
+  "discovery/surface-page": {
+    "description": "Get discovery page data",
+    "parameters": {
+      "pageToken": {
+        "required": true,
+        "description": "The token for the discovery page to retrieve data for",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "includeLinkData": {
+        "required": false,
+        "description": "Whether to include link code data in the discovery response, instead of just the link code itself",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "discoveryPage"
+    ]
+  },
+  "playlists": {
+    "description": "Get playlists data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the playlists data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "playlists"
+    ]
+  },
+  "season-passes": {
+    "description": "Get all available season passes",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the season pass data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "seasonPasses"
+    ]
+  },
+  "season-passes/battle-pass": {
+    "description": "Get the currently active battle pass data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the battle pass data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "seasonPass"
+    ]
+  },
+  "season-passes/og-pass": {
+    "description": "Get the currently active OG pass data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the og pass data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "seasonPass"
+    ]
+  },
+  "season-passes/festival-pass": {
+    "description": "Get the currently active festival pass data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the festival pass data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "seasonPass"
+    ]
+  },
+  "season-passes/lego-pass": {
+    "description": "Get the currently active lego pass data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the lego pass data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "seasonPass"
+    ]
+  },
+  "shop/item-shop": {
+    "description": "Get fortnite item shop data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the item shop data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "lang",
+      "bestSellers",
+      "offers"
+    ]
+  },
+  "shop/real-money-bundles": {
+    "description": "Get fortnite real money bundles shop data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the real money bundles data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      },
+      "activeOnly": {
+        "required": false,
+        "description": "Indicates that only active bundles should be returned",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "lang",
+      "offers"
+    ]
+  },
+  "shop/crew": {
+    "description": "Get fortnite crew data",
+    "parameters": {
+      "lang": {
+        "required": false,
+        "description": "The language of the crew data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "lang",
+      "currentCrewPack",
+      "nextCrewPack",
+      "prices"
+    ]
+  },
+  "tournaments": {
+    "description": "Get tournament data in fnpubapi format",
+    "parameters": {
+      "region": {
+        "required": false,
+        "description": "Optional region filter",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "OCE",
+            "ASIA",
+            "ME",
+            "EU",
+            "BR",
+            "NAC",
+            "NAE",
+            "NAW",
+            "ONSITE"
+          ],
+          "default": "EU"
+        }
+      },
+      "includeHistoricData": {
+        "required": false,
+        "description": "Include events older than 3 months, currently historic data goes back to mid 2024 until we have imported legacy tournament data",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "lang": {
+        "required": false,
+        "description": "The language of the tournaments data",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "de",
+            "en",
+            "es",
+            "es-419",
+            "fr",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "pl",
+            "pt-BR",
+            "ru",
+            "th",
+            "tr",
+            "vi",
+            "zh-Hans",
+            "zh-Hant"
+          ],
+          "default": "en"
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "region",
+      "tournaments"
+    ]
+  },
+  "tournaments/leaderboard": {
+    "description": "Get tournament leaderboard data",
+    "parameters": {
+      "leaderboardEventId": {
+        "required": true,
+        "description": "The leaderboard event id",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "A nonempty identifier containing only letters, digits, underscores, and hyphens"
+        }
+      },
+      "leaderboardEventWindowId": {
+        "required": true,
+        "description": "The leaderboard event window id",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "A nonempty identifier containing only letters, digits, underscores, and hyphens"
+        }
+      },
+      "page": {
+        "required": false,
+        "description": "The zero-based page index",
+        "schema": {
+          "type": "number",
+          "format": "int32",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "leaderboard"
+    ]
+  },
+  "stats/account": {
+    "description": "Get fortnite account lifetime stats data",
+    "parameters": {
+      "accountId": {
+        "required": true,
+        "description": "The account id whose stats to fetch",
+        "schema": {
+          "type": "string",
+          "pattern": "^([a-f0-9]{32}|epic)$",
+          "description": "Represents a unique account id"
+        }
+      },
+      "timeframe": {
+        "required": false,
+        "description": "The timeframe of the stats, defaults to current season",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "season",
+            "lifetime"
+          ]
+        }
+      }
+    },
+    "responseFields": [
+      "success",
+      "seasonLevels",
+      "groupedStats"
+    ]
+  }
+}
