@@ -56,3 +56,10 @@ test('expose Osirion error details to the caller', () => {
   assert.equal(result.error.apiCode, 'NOT_FOUND')
   assert.equal(result.error.message, 'No data')
 })
+
+test('news accepts linkCode only in creative mode', () => {
+  const preview = params => run(['get', 'news', '--dry-run', '--params', JSON.stringify(params)])
+  assert.equal(preview({linkCode:'abc', mode:'br'}).status, 2)
+  assert.equal(preview({linkCode:'abc'}).status, 2)
+  assert.equal(preview({linkCode:'abc', mode:'creative'}).status, 0)
+})

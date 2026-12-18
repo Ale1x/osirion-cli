@@ -1,6 +1,6 @@
 # Osirion CLI
 
-Client non ufficiale per le 33 GET di [Osirion Fortnite API](https://fnapi.osirion.gg/). Richiede Node.js ≥22.12. Nessuna dipendenza runtime. Dalla cartella del progetto usa direttamente `./cli.js` oppure installa il comando con `npm install -g .`.
+Client non ufficiale per le 33 GET di [Osirion Fortnite API](https://fnapi.osirion.gg/). Richiede Node.js ≥22. Nessuna dipendenza runtime. Dalla cartella del progetto usa direttamente `./cli.js` oppure installa il comando con `npm install -g .`.
 
 ```sh
 osirion list

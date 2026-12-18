@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
-import catalog from './catalog.json' with { type: 'json' }
+const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'))
 
 function fail(message, code = 2, details = {}) {
   throw Object.assign(new Error(message), { exit: code, details })
@@ -45,6 +45,7 @@ function prepare(name, parameters, raw = '{}') {
     for (const entry of entries) url.searchParams.append(key, entry)
   }
   if (params.surfaceType === 'PLAYER_PAGE' && !params.playerPageId) fail('Missing playerPageId')
+  if (name === 'news' && params.linkCode && params.mode !== 'creative') fail('linkCode requires mode=creative')
   return url
 }
 
