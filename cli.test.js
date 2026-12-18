@@ -47,3 +47,12 @@ test('reduce a nested list to selected fields', () => {
   assert.deepEqual(select('data.items').data, [{id:1}])
   assert.equal(select('data.missing').status, 2)
 })
+
+test('expose Osirion error details to the caller', () => {
+  const result = run(['get','news'], undefined, () => Response.json({
+    success: false, errorCode: 'NOT_FOUND', errorMessage: 'No data'
+  }, {status: 404}))
+  assert.equal(result.error.status, 404)
+  assert.equal(result.error.apiCode, 'NOT_FOUND')
+  assert.equal(result.error.message, 'No data')
+})

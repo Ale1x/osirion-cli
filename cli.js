@@ -52,13 +52,17 @@ async function request(url) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(30000), redirect: 'manual' })
     const { status } = response
-    if (!response.ok) {
-      fail('Osirion HTTP ' + status, status === 429 ? 4 : 3, {
-        status, retryAfter: response.headers.get('retry-after')
+    const data = await response.json().catch(error => {
+      if (response.ok) throw error
+      return null
+    })
+    if (!response.ok || data?.success === false) {
+      const message = typeof data?.errorMessage === 'string' ? data.errorMessage : 'Osirion HTTP ' + status
+      fail(message, status === 429 ? 4 : 3, {
+        status, apiCode: data?.errorCode, retryAfter: response.headers.get('retry-after')
       })
     }
-    const data = await response.json()
-    if (!data || typeof data !== 'object' || data.success === false) fail('Osirion API error', 3, { status })
+    if (!data || typeof data !== 'object') fail('Osirion API error', 3, { status })
     return data
   } catch (error) {
     if (error.exit) throw error
