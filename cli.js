@@ -63,7 +63,7 @@ async function request(url) {
         status, apiCode: data?.errorCode, retryAfter: response.headers.get('retry-after')
       })
     }
-    if (!data || typeof data !== 'object') fail('Osirion API error', 3, { status })
+    if (data?.success !== true) fail('Invalid Osirion response', 3, { status })
     return data
   } catch (error) {
     if (error.exit) throw error
