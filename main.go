@@ -33,16 +33,16 @@ func invalid(message string) *failure {
 
 const helpTemplate = `{{.Short}}
 
-Uso
-  {{if .HasAvailableSubCommands}}osirion COMANDO [opzioni]{{else}}osirion {{.Use}} [opzioni]{{end}}{{if .HasAvailableSubCommands}}
+Usage
+  {{if .HasAvailableSubCommands}}osirion COMMAND [options]{{else}}osirion {{.Use}} [options]{{end}}{{if .HasAvailableSubCommands}}
 
-Comandi{{range .Commands}}{{if .IsAvailableCommand}}
+Commands{{range .Commands}}{{if .IsAvailableCommand}}
   {{rpad .Name 10}} {{.Short}}{{end}}{{end}}{{end}}{{if .HasExample}}
 
-Esempi
+Examples
 {{.Example}}{{end}}{{if .HasAvailableFlags}}
 
-Opzioni
+Options
 {{.Flags.FlagUsagesWrapped 84}}{{end}}`
 
 func command(client *http.Client, mode *display) *cobra.Command {
@@ -51,15 +51,15 @@ func command(client *http.Client, mode *display) *cobra.Command {
 		SilenceUsage: true, SilenceErrors: true,
 		Example: `  osirion list
   osirion schema news
-  osirion get news -p lang=it
+  osirion get news -p lang=en
   osirion list --json
   osirion get --help`,
 		RunE: func(cmd *cobra.Command, args []string) error { return cmd.Help() },
 	}
 	root.CompletionOptions.DisableDefaultCmd = true
 	root.SetHelpTemplate(helpTemplate)
-	root.PersistentFlags().BoolVar(&mode.json, "json", false, "JSON per agenti e script")
-	root.PersistentFlags().BoolVar(&mode.text, "human", false, "Testo e tabelle anche nelle pipe")
+	root.PersistentFlags().BoolVar(&mode.json, "json", false, "Write JSON for agents and scripts")
+	root.PersistentFlags().BoolVar(&mode.text, "human", false, "Show text and tables even when piped")
 	root.MarkFlagsMutuallyExclusive("human", "json")
 	defaultHelp := root.HelpFunc()
 	root.SetHelpFunc(func(cmd *cobra.Command, args []string) {
@@ -73,7 +73,7 @@ func command(client *http.Client, mode *display) *cobra.Command {
 		}
 		json.NewEncoder(cmd.OutOrStdout()).Encode(object{"usage": usage})
 	})
-	list := &cobra.Command{Use: "list", Short: "Elenca le operazioni disponibili", Args: cobra.NoArgs,
+	list := &cobra.Command{Use: "list", Short: "List available operations", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if mode.human() {
 				return mode.list(cmd.OutOrStdout())
@@ -96,7 +96,7 @@ func command(client *http.Client, mode *display) *cobra.Command {
 		}
 		return nil
 	}
-	schema := &cobra.Command{Use: "schema NOME", Short: "Mostra parametri e campi della risposta", Args: operationArg,
+	schema := &cobra.Command{Use: "schema NAME", Short: "Show parameters and response fields", Args: operationArg,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return cmd.Help()
@@ -112,7 +112,7 @@ func command(client *http.Client, mode *display) *cobra.Command {
 	get := newGet(client, operationArg, mode)
 	root.AddCommand(list, schema, get)
 	for _, cmd := range []*cobra.Command{root, list, schema, get} {
-		cmd.Flags().BoolP("help", "h", false, "Mostra questo aiuto")
+		cmd.Flags().BoolP("help", "h", false, "Show help")
 	}
 	root.InitDefaultHelpCmd()
 	for _, sub := range root.Commands() {
@@ -127,7 +127,7 @@ func newGet(client *http.Client, operationArg cobra.PositionalArgs, mode *displa
 	var params, path, fields, limit string
 	var dryRun bool
 	var pairs []string
-	get := &cobra.Command{Use: "get NOME", Short: "Interroga Osirion", Args: operationArg, Example: `  osirion get news -p lang=it
+	get := &cobra.Command{Use: "get NAME", Short: "Query the Fortnite API", Args: operationArg, Example: `  osirion get news -p lang=en
   osirion get cosmetics/search -p name=Peely
   osirion get ranked/modes --select modes --limit 3 --fields modeName`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -172,12 +172,12 @@ func newGet(client *http.Client, operationArg cobra.PositionalArgs, mode *displa
 			return output(cmd, result)
 		}}
 	flags := get.Flags()
-	flags.StringArrayVarP(&pairs, "param", "p", nil, "Parametro chiave=valore, ripetibile")
-	flags.StringVar(&params, "params", "{}", "Parametri in JSON, usa - per stdin")
-	flags.BoolVar(&dryRun, "dry-run", false, "Mostra la richiesta senza inviarla")
-	flags.StringVar(&path, "select", "", "Percorso del valore, ad esempio modes.0.seasons")
-	flags.StringVar(&fields, "fields", "", "Campi separati da virgole")
-	flags.StringVar(&limit, "limit", "", "Numero massimo di elementi")
+	flags.StringArrayVarP(&pairs, "param", "p", nil, "Set a `key=value` pair (repeatable)")
+	flags.StringVar(&params, "params", "{}", "Pass a `JSON` object or - for stdin")
+	flags.BoolVar(&dryRun, "dry-run", false, "Preview the request without sending it")
+	flags.StringVar(&path, "select", "", "Select a `path`, e.g. modes.0.seasons")
+	flags.StringVar(&fields, "fields", "", "Keep comma-separated `fields`")
+	flags.StringVar(&limit, "limit", "", "Return up to `N` items")
 	get.MarkFlagsMutuallyExclusive("params", "param")
 	return get
 }

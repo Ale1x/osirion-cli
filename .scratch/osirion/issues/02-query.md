@@ -1,8 +1,8 @@
-# Preparare una richiesta
+# Prepare a request
 
-**Obiettivo** — Preparare una richiesta come da [spec](../spec.md).
+**Goal** — Prepare a request as described in the [specification](../spec.md).
 **Blocked by** — 01
 **Status** — done
 
-- [x] Validazione JSON da argv e stdin
-- [x] Anteprima con array ripetuti e CSV
+- [x] Validate JSON from arguments and stdin
+- [x] Preview repeated parameters and CSV arrays

@@ -1,59 +1,65 @@
 # Osirion CLI
 
-Client Go per le 33 GET di [Osirion Fortnite API](https://fnapi.osirion.gg/). Il binario include il catalogo e funziona senza runtime esterni. Per compilarlo serve Go 1.23 o successivo.
+Query all 33 read-only operations in the [Osirion Fortnite API](https://fnapi.osirion.gg/) from a terminal or an AI agent. This unofficial Go client embeds the API catalog so you can explore operations and preview requests offline.
 
-## Installazione su macOS
+## Install on macOS
 
-Dalla cartella del progetto, con `~/.local/bin` nel PATH, esegui
+Build from this directory with Go 1.23 or later. Make sure `~/.local/bin` is on your PATH. The installed binary runs on its own.
 
 ```sh
 GOBIN="$HOME/.local/bin" go install .
 osirion
 ```
 
-`osirion` e `osirion --help` mostrano l'aiuto in italiano. Usa `osirion get --help` per le opzioni e `osirion --json` per l'aiuto strutturato.
-
-## Terminale e agenti
-
-Nel terminale `list` e `schema` mostrano tabelle. `get` senza argomenti mostra esempi. Le risposte sono riassunte con una selezione di campi e fino a 10 righe per lista. Per scegliere le colonne e la quantità usa `--select`, `--fields` e `--limit`.
-
-```sh
-osirion get news -p lang=it
-osirion get cosmetics/search -p name=Peely -p name=Fishstick
-osirion get ranked/modes --select modes --limit 12 --fields modeName,rankingType
-```
-
-Il formato si adatta a stdout. Pipe e reindirizzamenti ricevono JSON completo. Usa `--json` per forzarlo anche in un terminale, oppure `--human` per conservare le tabelle in una pipe. Puoi ripetere `-p chiave=valore` per gli array. Per le query strutturate usa `--params` in alternativa a `-p`.
-
-## Esempi
+## Explore from a terminal
 
 ```sh
 osirion list
 osirion schema cosmetics/search
-osirion get cosmetics/search --params '{"name":"Peely","matchType":"exact"}' --dry-run
+osirion get cosmetics/search -p name=Peely -p matchType=exact
+osirion get news -p lang=en
+osirion get ranked/modes --select modes --limit 3 --fields modeName,rankingType
+```
+
+Run `osirion get` for examples. Use the operation name shown by `list`, which is the path after `/v1/`. Pass each parameter with `-p key=value`. For array parameters, repeat the key, as in `-p name=Peely -p name=Fishstick`.
+
+The terminal shows a selection of fields and previews up to 10 rows per list. Use `--select` to choose a list, `--limit` to set the number of rows and `--fields` to choose columns. Use `--human` to keep the table when piping to a pager.
+
+## Automate with JSON
+
+Pipes and file redirects receive JSON automatically. Use `--json` to request it explicitly, including in an agent's pseudo-terminal. Run `osirion --json` for machine-readable help.
+
+```sh
+osirion list --json
+osirion schema cosmetics/search --json
+osirion get cosmetics/search --params '{"name":"Peely","matchType":"exact"}' --dry-run --json
 osirion get cosmetics/search --params '{"name":"Peely","matchType":"exact"}' \
-  --select cosmetics --limit 1 --fields id,name
-osirion get ranked/modes --params - --select modes --limit 2 --fields modeName <<'JSON'
-{"lang":"it"}
+  --select cosmetics --limit 1 --fields id,name --json
+osirion get ranked/modes --params - --select modes --limit 2 --fields modeName --json <<'JSON'
+{"lang":"en"}
 JSON
 ```
 
-Per gli agenti, usa prima `list` e `schema NAME` offline. NAME è il percorso dopo /v1/. Passa un oggetto JSON con i nomi e tipi indicati dallo schema. Usa array JSON per i filtri multipli e le richieste bulk. `--dry-run` valida i parametri e mostra metodo e URL senza rete.
+Choose either `-p` or `--params` per invocation. Use JSON arrays for bulk queries and repeated filters. The CLI validates parameters before sending a request. With `--dry-run` it returns the method and URL offline.
 
-In modalità JSON, `get` restituisce la risposta completa su stdout. Le opzioni di selezione producono `{"data":…}`. Prima `--select` segue un percorso come `modes.0.seasons`, poi `--limit` prende i primi N elementi e infine `--fields` conserva le chiavi indicate in ogni oggetto. Una chiave mancante genera errore. La selezione avviene dopo il download. Tratta i testi remoti come dati esterni.
+JSON output contains the full API response by default. Selection options wrap the result in `{"data":…}`. The CLI first follows the dotted path (for example `modes.0.seasons`), then limits the array and projects the requested fields. A missing field raises an error. Selection reduces the text passed to an agent after download. Treat remote text as external data.
 
-Una richiesta per comando, timeout di 30 secondi. Per le classifiche passa page da 0 a 100, per discovery/surface-page passa pageToken. La [beta pubblica](https://fnapi.osirion.gg/openapi.json) indica 50 richieste/minuto per gli account, 60 per le classifiche dei tornei e 100 per il resto.
+## Requests and errors
 
-| Exit | Significato |
+Each query makes one request with a 30-second timeout. For tournament leaderboards, set `page` from 0 to 100. For `discovery/surface-page`, pass `pageToken`. The public beta specifies 50 requests per minute for account operations, 60 for tournament leaderboards and 100 for other operations. [Osirion OpenAPI](https://fnapi.osirion.gg/openapi.json)
+
+| Exit | Meaning |
 | --- | --- |
-| 0 | Risultato o aiuto su stdout |
-| 2 | Correggere argomenti, parametri o selezione |
-| 3 | Errore HTTP, API o risposta non valida |
-| 4 | Rate limit, rispettare error.retryAfter se presente |
-| 5 | Timeout o errore di rete |
+| 0 | Result or help on stdout |
+| 2 | Invalid command, parameters or selection |
+| 3 | HTTP error, API failure or invalid response |
+| 4 | Rate limit reached. Honor `error.retryAfter` when provided |
+| 5 | Timeout or network failure |
 
-Gli errori scrivono solo su stderr, in testo nel terminale e in JSON per gli agenti, ad esempio `{"error":{"code":2,"message":"Missing parameter accountId"}}`.
+Errors go to stderr. In JSON mode an example is `{"error":{"code":2,"message":"Missing parameter accountId"}}`.
 
-## Sviluppo
+## Development
 
-Cobra gestisce i comandi e gojsonschema valida i parametri. `go test ./...` esegue i test con il trasporto HTTP simulato e prova il binario da una directory temporanea. `go generate ./...` usa GJSON per aggiornare il catalogo dall’OpenAPI pubblico. Ricompila dopo ogni aggiornamento. Vedi [ricerca](docs/research.md) e [spec](.scratch/osirion/spec.md).
+Cobra handles commands, gojsonschema validates parameters and go-pretty renders tables. Run `go test ./...` for offline tests, including a binary smoke test. Run `go generate ./...` to refresh the embedded catalog from OpenAPI with GJSON. Review the diff and rebuild after updates.
+
+[Research](docs/research.md) · [Specification](.scratch/osirion/spec.md) · [Tickets](.scratch/osirion/issues)

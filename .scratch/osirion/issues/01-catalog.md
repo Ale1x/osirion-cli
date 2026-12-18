@@ -1,8 +1,8 @@
-# Scoprire le operazioni offline
+# Discover operations offline
 
-**Obiettivo** — Scoprire le operazioni offline come da [spec](../spec.md).
-**Blocked by** — Nessuno
+**Goal** — Discover operations offline as described in the [specification](../spec.md).
+**Blocked by** — None
 **Status** — done
 
-- [x] list elenca 33 GET
-- [x] schema mostra input e campi di output
+- [x] List all 33 GET operations
+- [x] Show inputs and response fields for an operation

@@ -32,39 +32,39 @@ func newDisplay(out io.Writer) *display {
 func (d *display) human() bool { return !d.json && (d.text || d.terminal) }
 
 var labels = map[string]string{
-	"accounts/lookup-by-account-id-bulk": "Cerca più account per ID Epic",
-	"accounts/lookup-by-display-name":    "Cerca un giocatore per nome",
-	"aes":                                "Chiavi AES correnti",
-	"affiliates/by-slug":                 "Cerca un creatore per codice",
-	"augments":                           "Potenziamenti",
-	"cosmetics":                          "Catalogo dei cosmetici",
-	"cosmetics/banners":                  "Stendardi",
-	"cosmetics/search":                   "Cerca cosmetici per nome, set o rarità",
-	"cosmetics/sets":                     "Set di cosmetici",
-	"cosmetics/upcoming":                 "Cosmetici in arrivo",
-	"discovery/surface":                  "Pannelli di Scopri",
-	"discovery/surface-page":             "Pagina successiva di Scopri",
-	"links/lookup":                       "Cerca un’isola per codice",
-	"links/lookup-bulk":                  "Cerca più isole per codice",
-	"maps":                               "Mappe disponibili",
-	"maps/mode":                          "Mappa di una modalità",
-	"news":                               "Notizie di Fortnite",
-	"playlists":                          "Playlist",
-	"quests":                             "Incarichi",
-	"ranked/account-ranks":               "Gradi competitivi di un giocatore",
-	"ranked/modes":                       "Modalità classificate e stagioni",
-	"season-passes":                      "Pass della stagione",
-	"season-passes/battle-pass":          "Pass battaglia",
-	"season-passes/festival-pass":        "Pass Festival",
-	"season-passes/lego-pass":            "Pass LEGO",
-	"season-passes/og-pass":              "Pass OG",
+	"accounts/lookup-by-account-id-bulk": "Look up accounts by Epic ID",
+	"accounts/lookup-by-display-name":    "Find a player by display name",
+	"aes":                                "Current AES keys",
+	"affiliates/by-slug":                 "Find a creator by code",
+	"augments":                           "Augments",
+	"cosmetics":                          "Cosmetics catalog",
+	"cosmetics/banners":                  "Banners",
+	"cosmetics/search":                   "Search cosmetics by name, set or rarity",
+	"cosmetics/sets":                     "Cosmetic sets",
+	"cosmetics/upcoming":                 "Upcoming cosmetics",
+	"discovery/surface":                  "Discover panels",
+	"discovery/surface-page":             "Next Discover page",
+	"links/lookup":                       "Look up an island by code",
+	"links/lookup-bulk":                  "Look up multiple islands",
+	"maps":                               "Available maps",
+	"maps/mode":                          "Map for a game mode",
+	"news":                               "Fortnite news",
+	"playlists":                          "Playlists",
+	"quests":                             "Quests",
+	"ranked/account-ranks":               "Player ranks",
+	"ranked/modes":                       "Ranked modes and seasons",
+	"season-passes":                      "Season passes",
+	"season-passes/battle-pass":          "Battle Pass",
+	"season-passes/festival-pass":        "Festival Pass",
+	"season-passes/lego-pass":            "LEGO Pass",
+	"season-passes/og-pass":              "OG Pass",
 	"shop/crew":                          "Fortnite Crew",
-	"shop/item-shop":                     "Negozio oggetti",
-	"shop/real-money-bundles":            "Pacchetti acquistabili in valuta reale",
-	"stats/account":                      "Statistiche di un giocatore",
-	"tournaments":                        "Tornei",
-	"tournaments/leaderboard":            "Classifica di un torneo",
-	"weapons":                            "Armi",
+	"shop/item-shop":                     "Item Shop",
+	"shop/real-money-bundles":            "Real-money bundles",
+	"stats/account":                      "Player statistics",
+	"tournaments":                        "Tournaments",
+	"tournaments/leaderboard":            "Tournament leaderboard",
+	"weapons":                            "Weapons",
 }
 
 func label(name string) string {
@@ -91,16 +91,16 @@ func grid(w io.Writer, header table.Row, rows []table.Row, widths ...int) error 
 }
 
 func (d *display) list(w io.Writer) error {
-	fmt.Fprintf(w, "Operazioni disponibili · %d\n\n", len(catalog))
+	fmt.Fprintf(w, "Available operations · %d\n\n", len(catalog))
 	var rows []table.Row
 	for _, name := range sortedKeys(catalog) {
 		rows = append(rows, table.Row{name, label(name)})
 	}
 	left := min(36, d.width/2)
-	if err := grid(w, table.Row{"Operazione", "Descrizione"}, rows, left, d.width-left-4); err != nil {
+	if err := grid(w, table.Row{"Operation", "Description"}, rows, left, d.width-left-4); err != nil {
 		return err
 	}
-	_, err := fmt.Fprintln(w, "\nProva  osirion schema news  oppure  osirion get news -p lang=it")
+	_, err := fmt.Fprintln(w, "\nTry  osirion schema news  or  osirion get news -p lang=en")
 	return err
 }
 
@@ -113,21 +113,21 @@ func describe(schema object) string {
 		}
 		details = append(details, strings.Join(values, ", "))
 	} else if schema["oneOf"] != nil {
-		details = append(details, "testo, ripetibile")
+		details = append(details, "text, repeatable")
 	} else {
 		switch schema["type"] {
 		case "array":
-			details = append(details, fmt.Sprintf("ripetibile, massimo %v", schema["maxItems"]))
+			details = append(details, fmt.Sprintf("repeatable, max %v", schema["maxItems"]))
 		case "boolean":
-			details = append(details, "true o false")
+			details = append(details, "true or false")
 		case "number":
-			details = append(details, fmt.Sprintf("intero da %v a %v", schema["minimum"], schema["maximum"]))
+			details = append(details, fmt.Sprintf("integer from %v to %v", schema["minimum"], schema["maximum"]))
 		default:
-			details = append(details, "testo")
+			details = append(details, "text")
 		}
 	}
 	if v, ok := schema["default"]; ok {
-		details = append(details, "predefinito "+fmt.Sprint(v))
+		details = append(details, "default "+fmt.Sprint(v))
 	}
 	return strings.Join(details, " · ")
 }
@@ -138,28 +138,28 @@ func (d *display) schema(w io.Writer, op operation) error {
 	example := "osirion get " + op.Name
 	for _, key := range sortedKeys(op.Parameters) {
 		p := op.Parameters[key]
-		required := "facoltativo"
+		required := "optional"
 		if p.Required {
-			required = "obbligatorio"
-			example += " -p " + key + "=VALORE"
+			required = "required"
+			example += " -p " + key + "=VALUE"
 		}
 		details := describe(p.Schema)
 		if key == "playerPageId" {
-			details = "richiesto per surfaceType=PLAYER_PAGE"
+			details = "required for surfaceType=PLAYER_PAGE"
 		}
 		if key == "linkCode" && op.Name == "news" {
-			details = "solo con mode=creative"
+			details = "only with mode=creative"
 		}
 		rows = append(rows, table.Row{key, required, details})
 	}
 	if len(rows) > 0 {
-		if err := grid(w, table.Row{"Parametro", "Uso", "Valori"}, rows, 24, 12, d.width-42); err != nil {
+		if err := grid(w, table.Row{"Parameter", "Usage", "Values"}, rows, 24, 12, d.width-42); err != nil {
 			return err
 		}
 	} else {
-		fmt.Fprintln(w, "Nessun parametro.")
+		fmt.Fprintln(w, "No parameters.")
 	}
-	fmt.Fprintf(w, "\nCampi  %s\n\n%s\n", strings.Join(op.ResponseFields, ", "), example)
+	fmt.Fprintf(w, "\nFields  %s\n\n%s\n", strings.Join(op.ResponseFields, ", "), example)
 	return nil
 }
 
@@ -178,14 +178,14 @@ func summary(value any) string {
 	case nil:
 		return "—"
 	case []any:
-		return fmt.Sprintf("%d elementi", len(v))
+		return fmt.Sprintf("%d items", len(v))
 	case object:
 		for _, key := range []string{"name", "title", "displayName", "epic", "id"} {
 			if title, ok := v[key].(string); ok {
 				return clean(title)
 			}
 		}
-		return fmt.Sprintf("%d campi", len(v))
+		return fmt.Sprintf("%d fields", len(v))
 	default:
 		return clean(fmt.Sprint(value))
 	}
@@ -219,7 +219,7 @@ func (d *display) result(w io.Writer, name string, result any, path, fields stri
 		}
 		if len(details) > 0 {
 			fmt.Fprintln(w)
-			if err := grid(w, table.Row{"Campo", "Valore"}, details, 28, d.width-32); err != nil {
+			if err := grid(w, table.Row{"Field", "Value"}, details, 28, d.width-32); err != nil {
 				return err
 			}
 		}
@@ -242,7 +242,7 @@ func (d *display) result(w io.Writer, name string, result any, path, fields stri
 
 func (d *display) items(w io.Writer, items []any, fields string, explicitLimit bool) error {
 	if len(items) == 0 {
-		_, err := fmt.Fprintln(w, "Nessun risultato.")
+		_, err := fmt.Fprintln(w, "No results.")
 		return err
 	}
 	total := len(items)
@@ -268,7 +268,7 @@ func (d *display) items(w io.Writer, items []any, fields string, explicitLimit b
 				if _, array := value.([]any); array {
 					continue
 				}
-				if _, nested := value.(object); nested && strings.HasSuffix(summary(value), " campi") {
+				if _, nested := value.(object); nested && strings.HasSuffix(summary(value), " fields") {
 					continue
 				}
 				keys = append(keys, key)
@@ -315,40 +315,23 @@ func isNews(item any) bool {
 
 func previewHint(w io.Writer, shown, total int) error {
 	if total > shown {
-		_, err := fmt.Fprintf(w, "Mostrati %d di %d. Usa --json per tutti i dati.\n", shown, total)
+		_, err := fmt.Fprintf(w, "Showing %d of %d. Use --json for all results.\n", shown, total)
 		return err
 	}
 	return nil
 }
 
 func humanError(w io.Writer, problem *failure, args []string) {
-	msg := strings.NewReplacer(
-		"Expected key=value after -p", "Dopo -p usa chiave=valore, ad esempio -p lang=it",
-		"--limit requires an array", "Per limitare i risultati seleziona una lista, ad esempio --select modes --limit 3",
-		"Expected a non-negative integer for --limit", "Usa un numero intero positivo o zero per --limit",
-		"Empty field", "Il nome del campo è vuoto",
-		"unknown flag: ", "Opzione sconosciuta: ",
-		"Missing playerPageId", "Per PLAYER_PAGE specifica -p playerPageId=ID",
-		"linkCode requires mode=creative", "Per linkCode aggiungi -p mode=creative",
-		"Expected an operation from osirion list", "Scegli un’operazione con osirion list",
-		"Unknown operation ", "Operazione sconosciuta ",
-		". Run osirion list", ". Prova osirion list",
-		"Missing parameter ", "Parametro richiesto: ",
-		"Unknown parameter ", "Parametro sconosciuto: ",
-		"Invalid parameter ", "Valore non valido per ",
-		"Missing field ", "Campo assente: ",
-		"Expected JSON object", "Passa un oggetto JSON o usa -p chiave=valore").Replace(problem.Message)
-	if strings.HasPrefix(msg, "unknown command ") {
-		msg = "Comando sconosciuto. Usa osirion --help per vedere i comandi."
-	}
-	fmt.Fprintln(w, "Errore · "+clean(msg))
+	fmt.Fprintln(w, "Error · "+clean(problem.Message))
 	if schema, ok := problem.Expected.(object); ok {
-		fmt.Fprintln(w, "Valori ammessi ·", describe(schema))
+		fmt.Fprintln(w, "Allowed values ·", describe(schema))
 	}
-	if problem.Code == 2 && len(args) > 0 && catalog[args[0]].Parameters != nil {
-		fmt.Fprintln(w, "Consulta i parametri con osirion schema", args[0])
-	} else if problem.Code == 2 && !strings.HasPrefix(msg, "Comando sconosciuto") {
-		fmt.Fprintln(w, "Usa osirion get --help per gli esempi.")
+	if problem.Code == 2 {
+		if len(args) > 0 && catalog[args[0]].Parameters != nil {
+			fmt.Fprintln(w, "Check parameters with  osirion schema", args[0])
+		} else {
+			fmt.Fprintln(w, "Run osirion --help for examples.")
+		}
 	}
 	if retry, ok := problem.RetryAfter.(string); ok && problem.Code == 4 {
 		fmt.Fprintln(w, "Retry-After:", clean(retry))

@@ -53,7 +53,7 @@ func invoke(t *testing.T, code int, input string, transport roundTrip, args ...s
 
 func TestHelp(t *testing.T) {
 	text := invoke(t, 0, "", nil)
-	if !strings.Contains(text, "Esempi") || json.Valid([]byte(text)) {
+	if !strings.Contains(text, "Examples") || json.Valid([]byte(text)) {
 		t.Fatal(text)
 	}
 	for _, arg := range []string{"-h", "--help", "help"} {

@@ -1,22 +1,28 @@
-# Osirion per agenti
+# Osirion for people and agents
 
-## Problema
-Un agente che interroga Fortnite deve conoscere parametri e formati diversi e può saturare il contesto scaricando interi cataloghi.
+## Problem
 
-## Soluzione
-Una CLI Go con Cobra incorpora uno snapshot del contratto ufficiale. L'aiuto è leggibile nel terminale e disponibile in JSON con --json. Il terminale mostra tabelle e messaggi leggibili, con anteprime di dieci righe. Le pipe e --json producono dati strutturati su stdout o errori JSON su stderr con exit code stabile. --human forza la vista testuale.
+Fortnite endpoints have different parameter and pagination conventions. Large responses can fill an agent's context or make a terminal hard to scan.
 
-## Storie utente
-- Come agente voglio elencare le operazioni e scoprirne input e campi di risposta senza rete.
-- Voglio verificare una query JSON e la sua URL prima di spendere quota.
-- Voglio interrogare ciascuna delle 33 GET, gestire il rate limit e distinguere gli errori correggibili.
-- Voglio estrarre pochi record e campi da un risultato esteso.
+## Solution
 
-## Decisioni
-Comandi list, schema e get con percorsi relativi a v1. Parametri con -p chiave=valore, JSON da --params o stdin con --params -, --dry-run locale. Origine fissa HTTPS, timeout, una pagina per chiamata. --select segue chiavi separate da punti, --limit limita array, --fields proietta campi di oggetti. Dati integrali in modalità JSON.
+Build a noninteractive Go CLI with Cobra and an embedded API catalog. Use readable terminal help, tables and ten-row previews. Return structured JSON when piped, redirected or invoked with `--json`. Support `--human` to force text. Report errors on stderr with stable exit codes.
 
-## Test
-Verificare il processo CLI da argv e stdin a stdout, stderr e stato. Simulare solo il trasporto HTTP nei test offline e provare richieste pubbliche reali.
+## User stories
 
-## Fuori ambito
-Scritture, paginazione automatica e credenziali future. La beta è pubblica.
+- Discover operations, inputs and response fields offline.
+- Validate a query and inspect its URL before spending quota.
+- Call all 33 GET endpoints and distinguish rate limits from other errors.
+- Extract a small set of fields and records from a large response.
+
+## Decisions
+
+Use `list`, `schema` and `get` with paths relative to v1. Accept `-p key=value`, JSON via `--params` or stdin via `--params -`. Keep `--dry-run` local. Use a fixed HTTPS origin, a timeout and one page per call. JSON mode returns full results unless the caller uses `--select`, `--limit` or `--fields`.
+
+## Testing
+
+Check arguments, stdin, stdout, stderr and status codes through the CLI. Replace only HTTP transport for offline tests and verify public requests against the live service.
+
+## Out of scope
+
+Writes, automatic pagination and future credentials. The current beta is public.
