@@ -41,7 +41,7 @@ func init() {
 
 func sortedKeys[T any](m map[string]T) []string { return slices.Sorted(maps.Keys(m)) }
 
-func prepare(name string, op operation, raw string, in io.Reader) (string, error) {
+func prepare(name string, op operation, raw string, pairs []string, in io.Reader) (string, error) {
 	if raw == "-" {
 		b, err := io.ReadAll(in)
 		if err != nil {
@@ -52,6 +52,31 @@ func prepare(name string, op operation, raw string, in io.Reader) (string, error
 	var params object
 	if json.Unmarshal([]byte(raw), &params) != nil || params == nil {
 		return "", invalid("Expected JSON object")
+	}
+	for _, pair := range pairs {
+		key, value, ok := strings.Cut(pair, "=")
+		if !ok || key == "" {
+			return "", invalid("Expected key=value after -p")
+		}
+		schema := op.Parameters[key].Schema
+		switch schema["type"] {
+		case "boolean", "number":
+			var scalar any
+			if json.Unmarshal([]byte(value), &scalar) != nil {
+				return "", invalid("Invalid parameter " + key)
+			}
+			params[key] = scalar
+		case "array":
+			items, _ := params[key].([]any)
+			params[key] = append(items, value)
+		default:
+			if schema["oneOf"] != nil {
+				items, _ := params[key].([]any)
+				params[key] = append(items, value)
+			} else {
+				params[key] = value
+			}
+		}
 	}
 	for _, key := range sortedKeys(params) {
 		if _, ok := op.Parameters[key]; !ok {
