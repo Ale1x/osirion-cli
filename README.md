@@ -2,7 +2,32 @@
 
 Query all 33 read-only operations in the [Osirion Fortnite API](https://fnapi.osirion.gg/) from a terminal or an AI agent. This unofficial Go client embeds the API catalog so you can explore operations and preview requests offline.
 
-## Install on macOS
+## Installation
+
+### macOS with Homebrew
+
+Homebrew selects the prebuilt binary for Apple Silicon or Intel.
+
+```sh
+brew install Ale1x/tap/osirion
+osirion --version
+```
+
+For upgrades, run `brew update` followed by `brew upgrade osirion`. The [Homebrew formula](https://github.com/Ale1x/homebrew-tap/blob/main/Formula/osirion.rb) verifies the archive checksum.
+
+### Linux
+
+The [shell installer](https://gist.github.com/Ale1x/392bc96ea9c9137a1df040d3aa3c076b) detects x86-64 or ARM64, verifies SHA-256 and installs to `~/.local/bin`. It uses `tar`, `mktemp`, `sha256sum` and either `curl` or `wget`.
+
+```sh
+curl -fsSL https://gist.githubusercontent.com/Ale1x/392bc96ea9c9137a1df040d3aa3c076b/raw/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+osirion --version
+```
+
+Set `OSIRION_INSTALL_DIR` to choose another directory. To install manually, download the matching archive and `checksums.txt` from [GitHub Releases](https://github.com/Ale1x/osirion-cli/releases/latest).
+
+### Build from source
 
 Build from this directory with Go 1.23 or later. Make sure `~/.local/bin` is on your PATH. The installed binary runs on its own.
 
